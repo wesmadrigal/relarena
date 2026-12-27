@@ -1,16 +1,18 @@
 # KurveRSC review for RelArena PR #101
 
-**No blocker found in the local submission audit.** Independent Linux reproduction is pending. The review covered [the submitted code at 4b11f14](https://github.com/wesmadrigal/relarena/tree/4b11f14931153429f925ae7783dfa49faf09c9f0), its pinned packages and all 21 seed-0 runs of `kurversc-2026-12-26`. The author ran the [experimental submission-audit checklist](https://github.com/PriorLabs/relarena/blob/eed0fe89511c8a557892c4051a7b5132426faf89/.claude/skills/relarena-submission-audit/SKILL.md) with three read-only reviews of generality, leakage and packaging with runtime. This is an author assessment.
+**No blocker found in the local submission audit.** Independent Linux reproduction is pending. The review covered [the submitted code at 7932789](https://github.com/wesmadrigal/relarena/tree/7932789bbfe94ce66f739d2cfa8e545064019d38), its pinned packages and all 21 seed-0 runs of `kurversc-2026-12-26`. The author ran the [experimental submission-audit checklist](https://github.com/PriorLabs/relarena/blob/eed0fe89511c8a557892c4051a7b5132426faf89/.claude/skills/relarena-submission-audit/SKILL.md) with three read-only reviews of generality, leakage and packaging with runtime. This is an author assessment.
 
-[Download the 63 decision files](decisions.zip). Each dataset and task has the original `selection.json` and two extracts, `decision.json` from the selection and `support.json` from the worker record. The archive excludes prediction files and labels. Its SHA-256 is `b71e45d3e894752478c6af6e83e991676e9d12c2f23c8aef8da40284d4918d7b`.
+[Download the 63 decision files](decisions.zip). Each dataset and task has the original `selection.json` and two extracts, `decision.json` from the selection and `support.json` from the worker record. The archive excludes prediction files and labels. Its SHA-256 is `6e74eed8832a9e43a1e864dee5a0f4af32f4e8691889eb08289ada8705624388`.
+
+All 1,852,294 aligned predictions matched the December 26 implementation byte for byte. Independent scoring reproduced all 21 scores. All final choices, weights and validation decisions matched. Twenty selection files were byte-identical. On `rel-hm/item-sales`, the rejected histogram candidate’s calibration MAE changed from 0.08070813 to 0.08072023. The two histogram fits used the same 250,000 training rows by digest, the same cell counts, 278 columns and seed 0. We did not isolate the reason for this difference. The context digest includes export time, so it can change across runs. Both runs chose the hurdle model at 0.04255656 calibration MAE. Nine additional checks found no differences across 40,961 comparisons, some overlapping.
 
 ## Before reproduction
 
-No outstanding code change identified by the local review. Use the [dated registration and pinned environment](https://github.com/wesmadrigal/relarena/blob/4b11f14931153429f925ae7783dfa49faf09c9f0/docs/models/kurversc-optimized.md). The published wheels matched the lock, the measured installation and the source revisions, including the staged script relocation in KurveRSC's build.
+No outstanding code change identified by the local review. Use the [dated registration and pinned environment](https://github.com/wesmadrigal/relarena/blob/7932789bbfe94ce66f739d2cfa8e545064019d38/docs/models/kurversc-optimized.md). The published wheels matched the lock. Their Python source matched the benchmark environment. Build details appear below.
 
 ## Before merge
 
-The change to CI requires [release-maintainers approval](https://github.com/PriorLabs/relarena/blob/fffaa9c69f8ae1258a9e875fab13a9bdb7533be5/AGENTS.md#L13-L21). The maintainers run the benchmark and add the verified rows under the [submission process](https://github.com/PriorLabs/relarena/blob/fffaa9c69f8ae1258a9e875fab13a9bdb7533be5/docs/adding-a-model.md#10-submitting).
+The change to CI requires [release-maintainers approval](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/AGENTS.md#L13-L21). The maintainers run the benchmark and add the verified rows under the [submission process](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/docs/adding-a-model.md#10-submitting).
 
 ## Minor (no action needed)
 
@@ -142,12 +144,17 @@ The change to CI requires [release-maintainers approval](https://github.com/Prio
 | 116 | More than sixteen eligible fields for rate discovery | Limit numeric columns before computing exposure evidence. | 0/21  | 0/7 |
 | 117 | Vote improvement at most 1e-12 | Stop when the next calibration gain is negligible or negative, before the four-vote maximum. | 19/21 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 20, 21 | 7/7 |
 | 118 | Confirmation passed | Run the full-validation check on the same nominee only after confirmation passes. | 14/21 1, 2, 3, 4, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21 | 5/7 |
+| 119 | Ordered fit reaches its 100,000-row limit | Cap the two-period ordered support to bound training on a multi-output objective. Count actual inner full fits, including possible exact fills. | 1/21 16 | 1/7 |
+| 120 | Parent text sample exceeds 100,000 before eligibility | Sample the complete mature training ledger before checking for reusable text. This includes unsuccessful attempts. | 10/21 1, 2, 3, 4, 14, 15, 16, 17, 18, 19 | 4/7 |
+| 121 | Control supports in the inner projection | Include pooled and recent supports of up to 4,000 examples in the materialized union. The older separate comparator fits remain disabled. | 21/21 all | 7/7 |
+| 122 | Event table without eligible payloads | Skip the event attribute profile for a source with no eligible non-key fields. Time, keys and other available features remain usable. | 3/21 19, 20, 21 | 1/7 |
+| 123 | More than 128 eligible event fields | Skip this event attribute profile to bound the width of the planning query. | 0/21  | 0/7 |
 
-The reference key represents five fits. See the submitted vintage.py lines 95–147 and 194–226, portfolio.py lines 558–581 and the pinned GraphReduce [root](https://github.com/wesmadrigal/graphreduce/blob/833f7072f44fdc56de9ff5a63923519286f4548a/graphreduce/request_graph.py#L275-L302) and [rate](https://github.com/wesmadrigal/graphreduce/blob/833f7072f44fdc56de9ff5a63923519286f4548a/graphreduce/request_rates.py#L76-L110) logic. At lag zero the pooled fit has one half of the weight and each vintage fit has one eighth. The reference uses one continuous weighting formula on every task. Only one database has late requests in this benchmark. A separate check below uses historical dates on all seven databases. Family counts track proposal labels. An estimator can inherit attributes from another family. A full four-vote sequence means the maximum length was reached. No fifth vote was tested.
+The reference key represents five fits. See the packaged [vintage fits](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/vintage.py#L95-L147), [reference](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/portfolio.py#L558-L581) and the pinned GraphReduce [root](https://github.com/wesmadrigal/graphreduce/blob/833f7072f44fdc56de9ff5a63923519286f4548a/graphreduce/request_graph.py#L275-L302) and [rate](https://github.com/wesmadrigal/graphreduce/blob/833f7072f44fdc56de9ff5a63923519286f4548a/graphreduce/request_rates.py#L76-L110) logic. At lag zero the pooled fit has one half of the weight and each vintage fit has one eighth. The reference uses one continuous weighting formula on every task. Only one database has late requests in this benchmark. A separate check below uses historical dates on all seven databases. Family counts track proposal labels. An estimator can inherit attributes from another family. A full four-vote sequence means the maximum length was reached. No fifth vote was tested.
 
 ## Generality review
 
-Rules observed on at most two tasks or within one database include 12, 22, 30, 33, 34, 38, 40, 47, 50, 52, 53, 60, 80, 91, 92, 94, 95.
+Rules observed on at most two tasks or within one database include 12, 22, 30, 33, 34, 38, 40, 47, 50, 52, 53, 60, 80, 91, 92, 94, 95, 119, 122.
 Borderline rules observed on exactly three tasks spanning multiple databases include 76, 93.
 Rows with zero triggers report unobserved or bypassed paths. A rare final choice alone gives little evidence of transfer. Counts in the table distinguish eligibility, selection and cases where a feature budget fills.
 
@@ -174,6 +181,8 @@ Rows with zero triggers report unobserved or bypassed paths. A rare final choice
 | 93 | Selected hurdle | For a mass at zero, the chance of a positive result and the size if positive determine the median. Fitting requires enough cases on each side. |
 | 94 | Selected text | Repeated words in varied parent records can transfer across entities. The training corpus determines eligibility and vocabulary. The common validation rule controls use. |
 | 95 | Selected relative estimator | When exposure varies, fitting the amount per unit can stabilize the conditional scale. Coverage, variation and the frozen training limits guard against unusable denominators. The direct estimator stays available. |
+| 119 | Ordered fit reaches its 100,000-row limit | The ordered objective estimates a vector of probabilities for every example. The lower memory cap applies across all eligible datasets. Its numerical value is a compute heuristic. No final refit reached the cap. |
+| 122 | Event table without eligible payloads | An event table containing only keys and timestamps cannot supply numeric or categorical attributes. This follows directly from the source schema. |
 
 </details>
 
@@ -244,13 +253,15 @@ Rows with zero triggers report unobserved or bypassed paths. A rare final choice
 
 <details><summary>Interpretation and implementation evidence</summary>
 
-This entry is a [system](https://github.com/PriorLabs/relarena/blob/fffaa9c69f8ae1258a9e875fab13a9bdb7533be5/docs/adding-a-model.md#model-or-system). It has no harness hyperparameter grid. Seed 0, the same feature planner and one validation decision apply across databases. Cap sizes constrain computation. Training examples are sampled with class proportions preserved for binary data. The ordinary cap splits the 21 published training counts 12 below and nine above. The earlier 1.5 million row interval does not control resampling. See the [common admission precedent](https://github.com/PriorLabs/relarena/pull/80#issuecomment-6466025346), [size tiers and task identifiers](https://github.com/PriorLabs/relarena/pull/82#issuecomment-6659529763) and [generality review](https://github.com/PriorLabs/relarena/pull/91#issuecomment-7288399189).
+The [0.3.1 package](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/forecast.py) owns input planning, the [learner binding](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/backend.py), [search](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/portfolio.py), [reference](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/vintage.py) and [worker](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/inductive.py). The four worker modules match the December 26 versions byte for byte. All 136 KurveRSC Python files in the benchmark installation match the PyPI wheel and tagged source after the documented staging transformation. Only README metadata and the wheel record changed between the candidate used for measurement and publication. The 43 GraphReduce files match the locked public wheel and source.
 
-The internal search enumerates [native and ordered forecasts](https://github.com/kurveai/kurversc/blob/a8bf77a3d5672347a0ec1dc1c96df6805fbf1b71/kurversc/recovery_search.py#L56-L101). Structural duplicates are removed. [Weights](https://github.com/kurveai/kurversc/blob/a8bf77a3d5672347a0ec1dc1c96df6805fbf1b71/kurversc/fast.py) shrink toward uniform to reduce variance. [Paired evidence](https://github.com/kurveai/kurversc/blob/a8bf77a3d5672347a0ec1dc1c96df6805fbf1b71/kurversc/fast_selection.py#L45-L108) resamples entities. The [admission code](https://github.com/kurveai/kurversc/blob/a8bf77a3d5672347a0ec1dc1c96df6805fbf1b71/kurversc/recovery_context.py#L122-L160) must accept the same nominee at both checks. The full-validation check overlaps calibration and confirmation. It is a consistency check.
+This entry is a [system](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/docs/adding-a-model.md#model-or-system). It has no harness hyperparameter grid. Seed 0, the same feature planner and one validation decision apply across databases. Cap sizes constrain computation. Training examples are sampled with class proportions preserved for binary data. The ordinary cap splits the 21 published training counts 12 below and nine above. The earlier 1.5 million row interval does not control resampling. See the [common admission precedent](https://github.com/PriorLabs/relarena/pull/80#issuecomment-6466025346), [size tiers and task identifiers](https://github.com/PriorLabs/relarena/pull/82#issuecomment-6659529763) and [generality review](https://github.com/PriorLabs/relarena/pull/91#issuecomment-7288399189).
 
-An exposure must have positive coverage of at least one half, three distinct positive values and nonzero log interdecile range under [GraphReduce](https://github.com/wesmadrigal/graphreduce/blob/833f7072f44fdc56de9ff5a63923519286f4548a/graphreduce/base_rates.py#L56-L117). Its purpose is to predict amounts on a scale where the denominator varies substantially. The [hurdle fit](https://github.com/kurveai/kurversc/blob/a8bf77a3d5672347a0ec1dc1c96df6805fbf1b71/kurversc/zero_aware_regression.py#L66-L105) requires both occurrence and magnitude data. An ordered distribution estimates conditional medians for arbitrary outcome units. The parent text view reuses [point-in-time retrieval](https://github.com/kurveai/kurversc/blob/a8bf77a3d5672347a0ec1dc1c96df6805fbf1b71/kurversc/recovery_text.py) and fits a TF-IDF vocabulary and SVD on mature training documents. The bound learner fits the resulting numeric features. A policy selected once can still be offered broadly. A singleton is a transfer risk that needs evidence beyond these databases.
+The internal search enumerates [native and ordered forecasts](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/recovery_search.py#L56-L101). Structural duplicates are removed. [Weights](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/fast.py) shrink toward uniform to reduce variance. [Paired evidence](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/fast_selection.py#L45-L108) resamples entities. The [admission code](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/recovery_context.py#L122-L160) must accept the same nominee at both checks. The full-validation check overlaps calibration and confirmation. It is a consistency check.
 
-The adapter supplies [censored splits](https://github.com/PriorLabs/relarena/blob/fffaa9c69f8ae1258a9e875fab13a9bdb7533be5/docs/temporal-validation.md) to the worker. The pinned [graph](https://github.com/kurveai/kurversc/blob/a8bf77a3d5672347a0ec1dc1c96df6805fbf1b71/kurversc/fast_graph.py#L152-L225) aligns labels by release time. The [route engine](https://github.com/wesmadrigal/graphreduce/blob/833f7072f44fdc56de9ff5a63923519286f4548a/graphreduce/request_propagation.py#L182-L224) tracks historical links. Membership and event aggregation use source observations, with readiness propagated through ancestors. No external model or pretrained weights were fetched. The offline scorer and diagnostic scripts are outside the adapter.
+An exposure must have positive coverage of at least one half, three distinct positive values and nonzero log interdecile range under [GraphReduce](https://github.com/wesmadrigal/graphreduce/blob/833f7072f44fdc56de9ff5a63923519286f4548a/graphreduce/base_rates.py#L56-L117). Its purpose is to predict amounts on a scale where the denominator varies substantially. The [hurdle fit](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/zero_aware_regression.py#L66-L105) requires both occurrence and magnitude data. An ordered distribution estimates conditional medians for arbitrary outcome units. The parent text view reuses [point-in-time retrieval](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/recovery_text.py) and fits a TF-IDF vocabulary and SVD on mature training documents. The bound learner fits the resulting numeric features. A policy selected once can still be offered broadly. A singleton is a transfer risk that needs evidence beyond these databases.
+
+The adapter supplies [censored splits](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/docs/temporal-validation.md) to the worker. The pinned [graph](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc/fast_graph.py#L152-L225) aligns labels by release time. The [route engine](https://github.com/wesmadrigal/graphreduce/blob/833f7072f44fdc56de9ff5a63923519286f4548a/graphreduce/request_propagation.py#L182-L224) tracks historical links. Membership and event aggregation use source observations, with readiness propagated through ancestors. No external model or pretrained weights were fetched. The offline scorer and diagnostic scripts are outside the adapter.
 
 </details>
 
@@ -259,7 +270,7 @@ The adapter supplies [censored splits](https://github.com/PriorLabs/relarena/blo
 
 ### Learner substitution
 
-The default worker recorded 874 supervised calls across the 21 jobs, all through one CatBoost adapter. Per-phase calls, declared capabilities and source hashes are in the support files. Each training call owns its own fitted state. Text preprocessing is unsupervised. No separate supervised text or ranking backend is configured. The worker also checks the binding after each phase.
+The default worker recorded 874 supervised calls across the 21 jobs, all through one CatBoost adapter. The support files include per-phase calls, declared capabilities and the learner implementation digest. Each training call owns its own fitted state. Text preprocessing is unsupervised. No separate supervised text or ranking backend is configured. The worker also checks the binding after each phase.
 
 Two replacement learners, the built-in scikit-learn adapter and an installed point-only factory, passed both losses in a separate synthetic worker. Each retained all 12 shared predictions exactly when the other 68 requests were removed. The custom factory blocks CatBoost. Additional in-process tests block independent linear fits, exercise a 100-row adapter for each loss and check class order and index handling. Plugins execute trusted code. These checks do not establish the behavior of other implementations.
 
@@ -284,35 +295,37 @@ The local CPU run samples wall time and process-tree RSS and allocated scratch e
 
 | Task | Wall minutes | RSS GiB | Scratch GiB |
 |---|---:|---:|---:|
-| rel-stack / user-badge | 30.42 | 20.40 | 12.15 |
-| rel-stack / post-votes | 26.07 | 18.74 | 10.05 |
-| rel-stack / user-engagement | 25.49 | 24.50 | 7.48 |
-| rel-hm / item-sales | 19.02 | 29.34 | 39.72 |
-| rel-amazon / item-ltv | 18.47 | 24.60 | 10.50 |
-| rel-amazon / user-ltv | 14.82 | 21.42 | 11.39 |
-| rel-amazon / user-churn | 14.16 | 20.48 | 11.55 |
-| rel-amazon / item-churn | 12.39 | 21.64 | 10.95 |
-| rel-hm / user-churn | 8.60 | 29.13 | 20.31 |
-| rel-trial / study-adverse | 8.44 | 7.06 | 1.12 |
-| rel-trial / site-success | 7.28 | 11.76 | 1.46 |
-| rel-event / user-attendance | 3.41 | 12.61 | 0.20 |
-| rel-avito / user-visits | 3.10 | 11.71 | 0.70 |
-| rel-event / user-ignore | 2.50 | 12.43 | 0.20 |
-| rel-avito / user-clicks | 2.43 | 10.97 | 0.70 |
-| rel-trial / study-outcome | 2.37 | 7.62 | 1.12 |
-| rel-f1 / driver-position | 2.03 | 5.10 | 0.00 |
-| rel-f1 / driver-dnf | 1.37 | 3.97 | 0.00 |
-| rel-avito / ad-ctr | 1.33 | 11.06 | 0.70 |
-| rel-event / user-repeat | 1.33 | 15.16 | 0.20 |
-| rel-f1 / driver-top3 | 0.67 | 2.09 | 0.00 |
+| rel-stack / user-badge | 30.52 | 23.60 | 12.12 |
+| rel-stack / post-votes | 25.65 | 23.68 | 10.07 |
+| rel-stack / user-engagement | 24.97 | 28.51 | 7.47 |
+| rel-hm / item-sales | 19.10 | 29.33 | 42.63 |
+| rel-amazon / item-ltv | 17.20 | 30.69 | 10.50 |
+| rel-amazon / user-ltv | 13.25 | 24.79 | 11.39 |
+| rel-amazon / item-churn | 11.98 | 25.51 | 10.71 |
+| rel-amazon / user-churn | 11.97 | 25.11 | 11.55 |
+| rel-hm / user-churn | 8.25 | 27.69 | 19.94 |
+| rel-trial / study-adverse | 8.16 | 11.95 | 1.13 |
+| rel-trial / site-success | 7.41 | 16.13 | 1.47 |
+| rel-event / user-attendance | 3.41 | 15.93 | 0.20 |
+| rel-avito / user-visits | 3.06 | 11.75 | 0.70 |
+| rel-avito / user-clicks | 2.46 | 10.98 | 0.70 |
+| rel-event / user-ignore | 2.41 | 13.99 | 0.20 |
+| rel-trial / study-outcome | 2.10 | 8.78 | 1.12 |
+| rel-f1 / driver-position | 1.93 | 4.95 | 0.00 |
+| rel-avito / ad-ctr | 1.32 | 9.83 | 0.70 |
+| rel-f1 / driver-dnf | 1.30 | 3.70 | 0.00 |
+| rel-event / user-repeat | 1.30 | 12.96 | 0.20 |
+| rel-f1 / driver-top3 | 0.60 | 2.03 | 0.00 |
 
-The run follows the [end-to-end runtime rule](https://github.com/PriorLabs/relarena/blob/fffaa9c69f8ae1258a9e875fab13a9bdb7533be5/docs/adding-a-model.md#shared-end-to-end-runtime-constraint) and [tuning regime](https://github.com/PriorLabs/relarena/blob/fffaa9c69f8ae1258a9e875fab13a9bdb7533be5/docs/tuning-regime.md#rough-runtime-constraints). The adapter applies the smaller of 23 hours and the supplied time limit. Local sampling does not measure NFS cleanup.
+The run follows the [end-to-end runtime rule](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/docs/adding-a-model.md#shared-end-to-end-runtime-constraint) and [tuning regime](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/docs/tuning-regime.md#rough-runtime-constraints). KurveRSC applies the smaller of 23 hours and the supplied time limit. Local sampling does not measure NFS cleanup.
 
-The extra pins [KurveRSC 0.3.0](https://github.com/kurveai/kurversc/blob/a8bf77a3d5672347a0ec1dc1c96df6805fbf1b71/kurversc) and [GraphReduce 1.10.25](https://github.com/wesmadrigal/graphreduce/blob/833f7072f44fdc56de9ff5a63923519286f4548a/graphreduce). The inspected distributions matched the source snapshots and lock hashes. Both licenses classified as permissive. The CI lane imports the worker explicitly before running the adapter tests. The dated legacy entries have a separate extra. See [optional dependencies](https://github.com/PriorLabs/relarena/blob/fffaa9c69f8ae1258a9e875fab13a9bdb7533be5/docs/adding-a-model.md#6-optional-dependencies).
+The extra pins [KurveRSC 0.3.1](https://github.com/kurveai/kurversc/blob/c97daeb8a0e6702ce137d5b373ddf5e174821eac/kurversc) and [GraphReduce 1.10.25](https://github.com/wesmadrigal/graphreduce/blob/833f7072f44fdc56de9ff5a63923519286f4548a/graphreduce). The inspected distributions matched the source snapshots and lock hashes. Both licenses classified as permissive. The CI lane imports the worker explicitly before running the adapter tests. The dated legacy entries have a separate extra. See [optional dependencies](https://github.com/PriorLabs/relarena/blob/80788a220d846011a4e5e7f8e873673f4aea2b91/docs/adding-a-model.md#6-optional-dependencies).
 
 </details>
 
 <details><summary>Validation thresholds, runtime and checks</summary>
+
+For sensitivity estimates I reused the December 26 reference and delay components after verifying the deployed forecasts and selections were unchanged. The full 0.3.1 run supplies all reported task scores.
 
 The local panel adds exactly one complete system to the 20 published entries. The candidate earned 2009.8 Elo at rank 2. The 95% gate accepted 14 of 21 proposals. The table below varies an additional minimum relative validation error reduction with both gate intervals and nominations held fixed. It uses the smaller reduction on confirmation and full validation. Error is MAE or one minus AUROC. The diagnostic substitutes an independently refitted reference only when a stricter threshold rejects the proposal. The recorded run remains unchanged.
 
@@ -330,9 +343,9 @@ The local panel adds exactly one complete system to the 20 published entries. Th
 
 The extreme 101% point forces all references. This check does not vary confidence, the four-vote cap, support budgets, or graph depth. The 95% rule is the package default. Greedy selection stops when a vote no longer improves the calibration metric. The vote cap limits optimization on reused evidence. The eight-field and path limits and four or eight timing links bound join and feature cost. The same budgets can bind on a single database because schema width differs. No statistical guarantee follows from those limits.
 
-The 21 system calls total 3.32 hours compared with 3.29 for an earlier prototype. Summed end-to-end wall time was 3.43 hours compared with 3.38. Sampling, overlap with other jobs and hardware load limit comparisons. The largest end-to-end time was 30.42 minutes. All per-task scratch directories were empty after cleanup.
+The 21 system calls totaled 3.24 hours. Summed end-to-end wall time was 3.31 hours compared with 3.43 in the December 26 run. Other diagnostics ran concurrently. The longest task took 30.52 minutes. Sampled process-tree RSS peaked at 30.69 GiB and scratch usage at 42.63 GiB. All per-task scratch directories were empty after cleanup.
 
-All 45 focused tests passed. The full local suite had 569 passes, 20 skips and the same three failures as its base checkout. Two RT checks and a rendered leaderboard comparison failed on this Mac.
+The [Linux CI job](https://github.com/PriorLabs/relarena/actions/runs/52134026788/job/161207328681) installed the exact extra and passed all 25 focused tests, including a real subprocess forecast. The portable package suite passed 964 tests with one Linux-only skip on this Mac. A separate historical mode references an older RelArena interface. Its 19 failures and 11 collection errors also occurred on the 0.3.0 source. The standalone PyPI installation completed both task types with CatBoost and scikit-learn in separate runs, without RelArena or RelBench.
 
 </details>
 
